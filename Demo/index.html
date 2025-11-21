@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ARQ Studio · Go-Back-N & Selective Repeat Visualizer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell">
+    <header class="top-nav">
+      <div class="brand">
+        <div class="brand-mark">A</div>
+        <div class="brand-text">
+          <span class="brand-title">ARQ Studio</span>
+          <span class="brand-subtitle">Reliable data transfer sandbox</span>
+        </div>
+      </div>
+      <div class="nav-meta">
+        <span class="nav-pill">Go-Back-N</span>
+        <span class="nav-pill">Selective Repeat</span>
+        <span class="nav-pill nav-pill-soft">Seq 0–63 · Max 21,062 frames</span>
+      </div>
+    </header>
+
+    <main class="app">
+      <header class="hero">
+        <div class="hero-text">
+          <h1>ARQ Simulator</h1>
+          <p>
+            Interactive studio to explore how <strong>Go-Back-N</strong> and <strong>Selective Repeat</strong>
+            Automatic Repeat reQuest protocols deliver data over an unreliable link, complete with
+            frame loss, retransmissions and acknowledgements.
+          </p>
+        </div>
+        <div class="hero-stat">
+          <div class="stat-label">Max frames</div>
+          <div class="stat-value">21,062</div>
+        </div>
+      </header>
+
+      <!-- High-level overview / summary -->
+      <section class="card overview">
+        <div class="overview-header">
+          <div>
+            <h2>What this simulator shows</h2>
+            <p>
+              ARQ Studio turns your Java implementation into an interactive visual tool.
+              Use it live to explain how reliable data transfer works in real networks.
+            </p>
+          </div>
+          <div class="tag-row">
+            <span class="tag-pill">Networking demo</span>
+            <span class="tag-pill">Teaching & presentations</span>
+            <span class="tag-pill">Protocol debugging</span>
+          </div>
+        </div>
+        <div class="overview-grid">
+          <div class="metric-card">
+            <h3>How it works</h3>
+            <p>
+              For each simulated frame, the tool computes a sequence number (0–63), decides if it is lost,
+              and then applies the selected ARQ strategy to generate ACK, NACK and retransmission events.
+            </p>
+          </div>
+          <div class="metric-card">
+            <h3>What you can control</h3>
+            <ul>
+              <li>Switch between Go‑Back‑N and Selective Repeat.</li>
+              <li>Scale from a few frames up to <strong>21,062</strong>.</li>
+              <li>Set the loss percentage to stress the protocol.</li>
+            </ul>
+          </div>
+          <div class="metric-card">
+            <h3>What to look at</h3>
+            <ul>
+              <li>How quickly the sender recovers after a loss.</li>
+              <li>How many retransmissions are triggered.</li>
+              <li>Differences in behaviour between both algorithms.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid">
+        <!-- Controls -->
+        <section class="card controls">
+          <div class="card-header">
+            <h2>Simulation controls</h2>
+            <p>Configure the protocol, frame count, and channel loss, then launch a run.</p>
+          </div>
+
+          <div class="card-body">
+            <div class="field">
+              <label>Algorithm</label>
+              <div class="segmented segmented-full">
+                <button class="segmented-btn active" data-value="gbn">
+                  <span class="segmented-title">Go-Back-N</span>
+                  <span class="segmented-sub">Window size 63</span>
+                </button>
+                <button class="segmented-btn" data-value="sr">
+                  <span class="segmented-title">Selective Repeat</span>
+                  <span class="segmented-sub">Window size 32</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>
+                Number of frames
+                <span class="hint">(1 – 21,062)</span>
+              </label>
+              <div class="range-row">
+                <input type="range" id="frameCountRange" min="1" max="21062" value="400" />
+                <input type="number" id="frameCountInput" min="1" max="21062" value="400" />
+              </div>
+              <div class="chips-row">
+                <button class="chip preset" data-preset="50">50</button>
+                <button class="chip preset" data-preset="200">200</button>
+                <button class="chip preset" data-preset="1000">1K</button>
+                <button class="chip preset" data-preset="21062">21,062</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>
+                Loss percentage
+                <span class="hint">(0–50%)</span>
+              </label>
+              <div class="range-row">
+                <input type="range" id="lossPercentRange" min="0" max="50" value="5" />
+                <input type="number" id="lossPercentInput" min="0" max="50" value="5" />
+              </div>
+              <p class="micro-hint">
+                Higher loss values generate more dropped frames and retransmissions in the timeline.
+              </p>
+            </div>
+
+            <div class="field inline">
+              <label>Protocol configuration</label>
+              <div class="pill-row">
+                <span class="pill">Seq space: <strong>0–63</strong></span>
+                <span class="pill">Go-Back-N window: <strong>63</strong></span>
+                <span class="pill">Selective Repeat window: <strong>32</strong></span>
+              </div>
+            </div>
+
+            <div class="field inline">
+              <label>Performance mode</label>
+              <div class="pill-row">
+                <span class="pill pill-soft">
+                  <span class="dot auto"></span>
+                  Auto: animation for small runs, fast render for large runs
+                </span>
+              </div>
+            </div>
+
+            <div class="actions">
+              <button id="runBtn" class="btn primary">Run simulation</button>
+              <button id="stepBtn" class="btn ghost" disabled>Step through</button>
+              <button id="clearBtn" class="btn ghost-outline">Clear output</button>
+            </div>
+          </div>
+
+          <footer class="card-footer summary">
+            <div class="summary-header">
+              <h3>Simulation summary</h3>
+            </div>
+            <div id="summaryText" class="summary-body">
+              Choose an algorithm, adjust the number of frames and loss percentage, then click
+              <strong>Run simulation</strong> to see how ARQ handles lost frames and retransmissions.
+            </div>
+          </footer>
+        </section>
+
+        <!-- Timeline -->
+        <section class="card timeline">
+          <div class="card-header">
+            <h2>Frame timeline</h2>
+            <p>Sender and receiver events for each frame and its ACK/NACK.</p>
+          </div>
+
+          <div class="card-body">
+            <div class="timeline-header">
+              <div class="legend">
+                <span class="legend-item">
+                  <span class="dot normal"></span> Normal
+                </span>
+                <span class="legend-item">
+                  <span class="dot loss"></span> Loss
+                </span>
+                <span class="legend-item">
+                  <span class="dot retransmit"></span> Retransmit
+                </span>
+              </div>
+              <div class="toolbar">
+                <span id="runModeLabel" class="run-mode-label">Mode: animated</span>
+                <span id="frameStatsLabel" class="frame-stats-label"></span>
+              </div>
+            </div>
+
+            <div id="outputLog" class="output-log"></div>
+          </div>
+        </section>
+      </section>
+
+      <!-- Code view -->
+      <section class="card code">
+        <div class="card-header">
+          <h2>Original Java implementation</h2>
+          <p>
+            These snippets mirror your ARQ logic. The simulator reproduces this behaviour entirely in the browser.
+          </p>
+        </div>
+        <div class="tabs">
+          <button class="tab active" data-target="code-arq">ARQ.java</button>
+          <button class="tab" data-target="code-run">Run.java</button>
+        </div>
+        <div class="code-container">
+<pre id="code-arq" class="code-block active"><code>public class ARQ {
+    int maxseqnum = 63;
+    int MaxBpF = 1200;
+    int WindowGBN = 63;
+    int WindowSEL = 32;
+
+    public int SequenceFrameNum(int frameindex) {
+        return frameindex % (maxseqnum + 1);
+    }
+
+    public int getAckNumber(int SeqNum) {
+        int mod = maxseqnum + 1;
+        return (SeqNum + 1) % mod;
+    }
+
+    public void GoBackN(List&lt;byte[]&gt; frames, List&lt;Integer&gt; lostFrames) {
+        System.out.println("Go-Back-N ARQ (Window Size = " + WindowGBN + "; Sequence Number 0 to " + maxseqnum + ")");
+        List&lt;Integer&gt; Retransmit = new ArrayList&lt;&gt;();
+        int TotalFrames = frames.size();
+        int mod = maxseqnum + 1;
+        for (int i = 0; i &lt; TotalFrames; i++) {
+            int seq = SequenceFrameNum(i);
+            if (lostFrames.contains(i) &amp;&amp; !Retransmit.contains(i)) {
+                FrameStatusPrint(i, seq, "-", "(Loss)");
+                int lastInOrderSeq = (seq - 1 + mod) % mod;
+                int DupAckVal = getAckNumber(lastInOrderSeq);
+
+                int j = i + 1;
+                int DupCount = 0;
+                while (DupCount &lt; 3 &amp;&amp; j &lt; TotalFrames) {
+                    int SeqJ = SequenceFrameNum(j);
+                    FrameStatusPrint(j, SeqJ, "ACK " + DupAckVal, "");
+                    DupCount++;
+                    j++;
+                }
+                for (int k = i; k &lt; j; k++) {
+                    int SeqK = SequenceFrameNum(k);
+                    int AckVal = getAckNumber(SeqK);
+                    FrameStatusPrint(k, SeqK, "ACK " + AckVal, "(Retransmit)");
+
+                    if (!Retransmit.contains(k)) {
+                        Retransmit.add(k);
+                    }
+                }
+
+                i = j - 1;
+            } else {
+                int AckVal = getAckNumber(seq);
+                FrameStatusPrint(i, seq, "ACK " + AckVal, "");
+            }
+        }
+    }
+
+    public void SelectiveRepeat(List&lt;byte[]&gt; frames, List&lt;Integer&gt; lostFrames) {
+        System.out.println("Selective-Repeat ARQ (Window Size = " + WindowSEL + "; Sequence Number 0 to " + maxseqnum + ")");
+        int totalFrames = frames.size();
+        List&lt;Integer&gt; retransmit = new ArrayList&lt;&gt;();
+
+        for (int i = 0; i &lt; totalFrames; i++) {
+            int seq = SequenceFrameNum(i);
+            if (lostFrames.contains(i) &amp;&amp; !retransmit.contains(i)) {
+                FrameStatusPrint(i, seq, "-", "(Loss)");
+                FrameStatusPrint(i, seq, "NACK " + seq, "");
+                int AckVal = getAckNumber(seq);
+                FrameStatusPrint(i, seq, "ACK " + AckVal, "(Retransmit)");
+                retransmit.add(i);
+            } else {
+                int AckVal = getAckNumber(seq);
+                FrameStatusPrint(i, seq, "ACK " + AckVal, "");
+            }
+        }
+    }
+}</code></pre>
+
+<pre id="code-run" class="code-block"><code>public class Run {
+    public static void main(String args[]) {
+        Scanner s = new Scanner(System.in);
+        System.out.println("Which flow control algorithm? (1: Go-Back-N ARQ or 2: Selective-Repeat ARQ): ");
+        int method = s.nextInt();
+
+        ARQ a = new ARQ();
+        a.SelectAlgorithm(method);
+
+        String filename = "Nutdanai+Kristanun.txt";
+        byte[] bytefile = a.Readfile(filename);
+
+        List&lt;byte[]&gt; frames = a.FrameCalculate(bytefile);
+        System.out.println("The total number of frame to transmit is: " + frames.size() + " frames");
+
+        List&lt;Integer&gt; lostframes = a.lossframe(frames, 5.0);
+        Collections.sort(lostframes);
+
+        if (method == 1) {
+            a.GoBackN(frames, lostframes);
+        }
+        if (method == 2) {
+            a.SelectiveRepeat(frames, lostframes);
+        }
+    }
+}</code></pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
